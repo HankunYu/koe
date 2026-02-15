@@ -32,6 +32,27 @@ enum SupportedLanguage: String, CaseIterable, Identifiable {
     }
 }
 
+enum STTEngine: String, CaseIterable, Identifiable {
+    case appleSpeech
+    case whisperKit
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .appleSpeech: "Apple Speech"
+        case .whisperKit: "WhisperKit"
+        }
+    }
+}
+
+enum WhisperModelState: Equatable {
+    case notDownloaded
+    case downloading(progress: Double)
+    case ready
+    case error(String)
+}
+
 @Observable
 final class AppState {
     var isCapturing = false
@@ -40,6 +61,8 @@ final class AppState {
     var targetLanguage: SupportedLanguage = .zhHans
     var allowServerRecognition: Bool = false
     var translationDebounce: Double = 0.5
+    var sttEngine: STTEngine = .appleSpeech
+    var whisperModelState: WhisperModelState = .notDownloaded
     var error: String?
 
     private enum Keys {
@@ -47,6 +70,7 @@ final class AppState {
         static let target = "targetLanguage"
         static let serverRecognition = "allowServerRecognition"
         static let debounce = "translationDebounce"
+        static let sttEngine = "sttEngine"
     }
 
     init() {
@@ -65,6 +89,10 @@ final class AppState {
         if defaults.object(forKey: Keys.debounce) != nil {
             translationDebounce = defaults.double(forKey: Keys.debounce)
         }
+        if let raw = defaults.string(forKey: Keys.sttEngine),
+           let engine = STTEngine(rawValue: raw) {
+            sttEngine = engine
+        }
     }
 
     func save() {
@@ -73,5 +101,6 @@ final class AppState {
         defaults.set(targetLanguage.rawValue, forKey: Keys.target)
         defaults.set(allowServerRecognition, forKey: Keys.serverRecognition)
         defaults.set(translationDebounce, forKey: Keys.debounce)
+        defaults.set(sttEngine.rawValue, forKey: Keys.sttEngine)
     }
 }
