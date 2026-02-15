@@ -27,6 +27,19 @@ struct KoeApp: App {
         Task {
             switch pipeline.state {
             case .idle, .error:
+                if appState.sttEngine == .whisperKit {
+                    if case .notDownloaded = appState.whisperModelState {
+                        await downloadWhisperModel()
+                        return
+                    }
+                    if case .downloading = appState.whisperModelState {
+                        return
+                    }
+                    if case .error = appState.whisperModelState {
+                        await downloadWhisperModel()
+                        return
+                    }
+                }
                 await pipeline.start(
                     sttEngine: appState.sttEngine,
                     sourceLanguage: appState.sourceLanguage.rawValue,
@@ -43,6 +56,20 @@ struct KoeApp: App {
                 await pipeline.stop()
                 hideSubtitlePanel()
             }
+        }
+    }
+
+    private func downloadWhisperModel() async {
+        appState.whisperModelState = .downloading(progress: 0)
+        do {
+            try await pipeline.loadWhisperModel { progress in
+                Task { @MainActor in
+                    appState.whisperModelState = .downloading(progress: progress)
+                }
+            }
+            appState.whisperModelState = .ready
+        } catch {
+            appState.whisperModelState = .error(error.localizedDescription)
         }
     }
 
@@ -134,7 +161,20 @@ struct SettingsView: View {
             }
 
             Section("Recognition") {
-                Toggle("Allow Server Recognition", isOn: $appState.allowServerRecognition)
+                Picker("Engine", selection: $appState.sttEngine) {
+                    ForEach(STTEngine.allCases) { engine in
+                        Text(engine.displayName).tag(engine)
+                    }
+                }
+
+                if appState.sttEngine == .whisperKit {
+                    WhisperModelStatusView(state: appState.whisperModelState)
+                }
+
+                if appState.sttEngine == .appleSpeech {
+                    Toggle("Allow Server Recognition", isOn: $appState.allowServerRecognition)
+                }
+
                 HStack {
                     Text("Translation Delay")
                     Slider(value: $appState.translationDebounce, in: 0.1...2.0, step: 0.1)
@@ -149,8 +189,38 @@ struct SettingsView: View {
         .frame(width: 350, height: 300)
         .onChange(of: appState.sourceLanguage) { appState.save() }
         .onChange(of: appState.targetLanguage) { appState.save() }
+        .onChange(of: appState.sttEngine) { appState.save() }
         .onChange(of: appState.allowServerRecognition) { appState.save() }
         .onChange(of: appState.translationDebounce) { appState.save() }
+    }
+}
+
+// MARK: - WhisperKit Model Status
+
+private struct WhisperModelStatusView: View {
+    let state: WhisperModelState
+
+    var body: some View {
+        switch state {
+        case .notDownloaded:
+            Label("Model will download on first use", systemImage: "arrow.down.circle")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        case .downloading(let progress):
+            HStack {
+                Text("Downloading model...")
+                    .font(.caption)
+                ProgressView(value: progress)
+            }
+        case .ready:
+            Label("large-v3-turbo ready", systemImage: "checkmark.circle.fill")
+                .font(.caption)
+                .foregroundStyle(.green)
+        case .error(let message):
+            Label(message, systemImage: "exclamationmark.triangle")
+                .font(.caption)
+                .foregroundStyle(.red)
+        }
     }
 }
 
