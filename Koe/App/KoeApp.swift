@@ -213,7 +213,7 @@ private struct WhisperModelStatusView: View {
                 ProgressView(value: progress)
             }
         case .ready:
-            Label("large-v3-turbo ready", systemImage: "checkmark.circle.fill")
+            Label("Model ready", systemImage: "checkmark.circle.fill")
                 .font(.caption)
                 .foregroundStyle(.green)
         case .error(let message):
