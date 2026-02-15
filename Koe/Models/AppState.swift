@@ -56,8 +56,6 @@ enum WhisperModelState: Equatable {
 
 @Observable
 final class AppState {
-    var isCapturing = false
-    var currentSegment: SubtitleSegment?
     var sourceLanguage: SupportedLanguage = .ja
     var targetLanguage: SupportedLanguage = .zhHans
     var allowServerRecognition: Bool = false

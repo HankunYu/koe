@@ -24,5 +24,8 @@ Package.resolved
 *.mlmodel
 *.mlmodelc
 
+# Claude Code
+.claude/
+
 # macOS
 .DS_Store

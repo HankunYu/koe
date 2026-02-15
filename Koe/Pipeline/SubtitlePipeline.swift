@@ -25,6 +25,7 @@ final class SubtitlePipeline {
     private var pipelineTask: Task<Void, Never>?
     private var feederTask: Task<Void, Never>?
     private var speechWatchdogTask: Task<Void, Never>?
+    private var subtitleClearTask: Task<Void, Never>?
 
     // Monotonic counter for async ordering.
     private var activeRevision: UInt64 = 0
@@ -190,6 +191,7 @@ final class SubtitlePipeline {
                                         translatedText: translatedDisplay,
                                         timestamp: Date.timeIntervalSinceReferenceDate
                                     )
+                                    self.scheduleSubtitleClear()
                                 }
                             }
                         } else {
@@ -223,6 +225,7 @@ final class SubtitlePipeline {
                                             translatedText: translatedDisplay,
                                             timestamp: Date.timeIntervalSinceReferenceDate
                                         )
+                                        self.scheduleSubtitleClear()
                                     }
                                 } catch {
                                     print("[Koe] Translation error: \(error.localizedDescription)")
@@ -267,6 +270,7 @@ final class SubtitlePipeline {
                                     translatedText: translatedDisplay,
                                     timestamp: Date.timeIntervalSinceReferenceDate
                                 )
+                                self.scheduleSubtitleClear()
                             }
                         } catch {
                             print("[Koe] Translation error: \(error.localizedDescription)")
@@ -277,6 +281,7 @@ final class SubtitlePipeline {
                                     translatedText: nil,
                                     timestamp: Date.timeIntervalSinceReferenceDate
                                 )
+                                self.scheduleSubtitleClear()
                             }
                         }
                     }
@@ -300,6 +305,9 @@ final class SubtitlePipeline {
 
         speechWatchdogTask?.cancel()
         speechWatchdogTask = nil
+
+        subtitleClearTask?.cancel()
+        subtitleClearTask = nil
 
         await appleSpeechService.stop()
         await whisperKitService.stop()
@@ -325,6 +333,16 @@ final class SubtitlePipeline {
     }
 
     // MARK: - Internal
+
+    /// Clear subtitle after 10s of inactivity.
+    private func scheduleSubtitleClear() {
+        subtitleClearTask?.cancel()
+        subtitleClearTask = Task { @MainActor in
+            try? await Task.sleep(for: .seconds(10))
+            guard !Task.isCancelled else { return }
+            self.activeSubtitle = nil
+        }
+    }
 
     static func speechRecognitionLocale(for language: String) -> String {
         switch language {
