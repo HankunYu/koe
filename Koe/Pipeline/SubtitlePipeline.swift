@@ -382,10 +382,12 @@ final class SubtitlePipeline {
     // MARK: - WhisperKit Model Management
 
     func loadWhisperModel(
+        variant: String? = nil,
         progressCallback: (@Sendable (Double) -> Void)? = nil,
         stateCallback: (@Sendable (WhisperModelState) -> Void)? = nil
     ) async throws {
         try await whisperKitService.loadModel(
+            variant: variant ?? "openai_whisper-large-v3_turbo_954MB",
             progressCallback: progressCallback,
             stateCallback: stateCallback
         )

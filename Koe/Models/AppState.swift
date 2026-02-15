@@ -63,6 +63,7 @@ final class AppState {
     var allowServerRecognition: Bool = false
     var translationDebounce: Double = 0.5
     var sttEngine: STTEngine = .appleSpeech
+    var whisperModelVariant: String = ""
     var whisperModelState: WhisperModelState = .notDownloaded
     var error: String?
 
@@ -72,6 +73,7 @@ final class AppState {
         static let serverRecognition = "allowServerRecognition"
         static let debounce = "translationDebounce"
         static let sttEngine = "sttEngine"
+        static let whisperModel = "whisperModelVariant"
     }
 
     init() {
@@ -94,6 +96,16 @@ final class AppState {
            let engine = STTEngine(rawValue: raw) {
             sttEngine = engine
         }
+        if let raw = defaults.string(forKey: Keys.whisperModel), !raw.isEmpty {
+            whisperModelVariant = raw
+        }
+    }
+
+    /// Returns the selected variant, falling back to a sensible default.
+    var selectedWhisperVariant: String {
+        whisperModelVariant.isEmpty
+            ? "openai_whisper-large-v3_turbo_954MB"
+            : whisperModelVariant
     }
 
     func save() {
@@ -103,5 +115,6 @@ final class AppState {
         defaults.set(allowServerRecognition, forKey: Keys.serverRecognition)
         defaults.set(translationDebounce, forKey: Keys.debounce)
         defaults.set(sttEngine.rawValue, forKey: Keys.sttEngine)
+        defaults.set(whisperModelVariant, forKey: Keys.whisperModel)
     }
 }

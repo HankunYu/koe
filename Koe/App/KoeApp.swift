@@ -1,4 +1,5 @@
 import SwiftUI
+import WhisperKit
 
 @main
 struct KoeApp: App {
@@ -60,9 +61,11 @@ struct KoeApp: App {
     }
 
     private func downloadWhisperModel() async {
+        let variant = appState.selectedWhisperVariant
         appState.whisperModelState = .downloading(progress: 0)
         do {
             try await pipeline.loadWhisperModel(
+                variant: variant,
                 stateCallback: { state in
                     Task { @MainActor in
                         appState.whisperModelState = state
@@ -142,6 +145,7 @@ private struct MenuBarContent: View {
 struct SettingsView: View {
     @Bindable var appState: AppState
     var pipeline: SubtitlePipeline
+    @State private var availableModels: [String] = []
 
     var body: some View {
         Form {
@@ -170,6 +174,13 @@ struct SettingsView: View {
                 }
 
                 if appState.sttEngine == .whisperKit {
+                    Picker("Model", selection: $appState.whisperModelVariant) {
+                        ForEach(availableModels, id: \.self) { model in
+                            Text(WhisperModelInfo.displayName(for: model))
+                                .tag(model)
+                        }
+                    }
+
                     WhisperModelStatusView(
                         state: appState.whisperModelState,
                         onDownload: { downloadModel() }
@@ -191,19 +202,53 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .padding()
-        .frame(width: 350, height: 300)
+        .frame(width: 350, height: 350)
+        .onAppear { loadAvailableModels() }
         .onChange(of: appState.sourceLanguage) { appState.save() }
         .onChange(of: appState.targetLanguage) { appState.save() }
         .onChange(of: appState.sttEngine) { appState.save() }
         .onChange(of: appState.allowServerRecognition) { appState.save() }
         .onChange(of: appState.translationDebounce) { appState.save() }
+        .onChange(of: appState.whisperModelVariant) {
+            appState.save()
+            appState.whisperModelState = .notDownloaded
+            updateModelStateForCurrentVariant()
+        }
+    }
+
+    private func loadAvailableModels() {
+        let recommended = WhisperKit.recommendedModels()
+        availableModels = recommended.supported
+        if appState.whisperModelVariant.isEmpty {
+            appState.whisperModelVariant = recommended.default
+            appState.save()
+        }
+        updateModelStateForCurrentVariant()
+    }
+
+    private func updateModelStateForCurrentVariant() {
+        // Skip if model is already loaded in memory or actively downloading/preparing.
+        switch appState.whisperModelState {
+        case .downloading, .preparing, .ready:
+            return
+        case .notDownloaded, .error:
+            break
+        }
+        let variant = appState.selectedWhisperVariant
+        if WhisperKitService.isModelDownloaded(variant: variant) {
+            appState.whisperModelState = .notDownloaded
+            // Auto-load since files exist on disk — download step will be skipped.
+            downloadModel()
+        }
     }
 
     private func downloadModel() {
         Task {
+            let variant = appState.selectedWhisperVariant
             appState.whisperModelState = .downloading(progress: 0)
             do {
                 try await pipeline.loadWhisperModel(
+                    variant: variant,
                     stateCallback: { state in
                         Task { @MainActor in
                             appState.whisperModelState = state

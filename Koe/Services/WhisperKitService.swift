@@ -15,6 +15,7 @@ actor WhisperKitService {
     private var silenceSampleCount = 0
     private var speechSampleCount = 0
     private var transcribeTask: Task<Void, Never>?
+    private var isTranscribing = false
 
     // Constants
     private let sampleRate = 16000
@@ -55,7 +56,7 @@ actor WhisperKitService {
         let config = WhisperKitConfig(
             modelFolder: modelFolder.path,
             verbose: true,
-            prewarm: true,
+            prewarm: false,
             load: true,
             download: false
         )
@@ -72,12 +73,24 @@ actor WhisperKitService {
         whisperKit != nil
     }
 
+    /// Check whether a model variant has already been downloaded locally.
+    nonisolated static func isModelDownloaded(variant: String) -> Bool {
+        let base = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let modelDir = base
+            .appendingPathComponent("huggingface/models/argmaxinc/whisperkit-coreml")
+            .appendingPathComponent(variant)
+        let requiredFiles = ["AudioEncoder.mlmodelc", "MelSpectrogram.mlmodelc", "TextDecoder.mlmodelc"]
+        return requiredFiles.allSatisfy {
+            FileManager.default.fileExists(atPath: modelDir.appendingPathComponent($0).path)
+        }
+    }
+
     // MARK: - Streaming
 
     func start(language: String) -> AsyncStream<SpeechEvent> {
         stop()
 
-        self.language = language
+        self.language = Self.whisperLanguageCode(for: language)
         isRunning = true
         isSpeaking = false
         silenceSampleCount = 0
@@ -110,14 +123,15 @@ actor WhisperKitService {
                 print("[Koe] WhisperKit: speech started")
             }
 
-            // Emit partial every 2s of continuous speech
+            // Emit partial every 2s of continuous speech, but only if not already transcribing.
             if speechSampleCount >= partialThresholdSamples {
-                let bufferCopy = speechBuffer
                 speechSampleCount = 0 // Reset counter, keep buffer for final
 
-                transcribeTask?.cancel()
-                transcribeTask = Task {
-                    await transcribeAndEmit(audio: bufferCopy, isFinal: false)
+                if !isTranscribing {
+                    let bufferCopy = speechBuffer
+                    transcribeTask = Task {
+                        await transcribeAndEmit(audio: bufferCopy, isFinal: false)
+                    }
                 }
             }
         } else if isSpeaking {
@@ -149,6 +163,7 @@ actor WhisperKitService {
         isSpeaking = false
         transcribeTask?.cancel()
         transcribeTask = nil
+        isTranscribing = false
         speechBuffer = []
         silenceSampleCount = 0
         speechSampleCount = 0
@@ -161,6 +176,9 @@ actor WhisperKitService {
 
     private func transcribeAndEmit(audio: [Float], isFinal: Bool) async {
         guard isRunning, let whisperKit else { return }
+
+        isTranscribing = true
+        defer { isTranscribing = false }
 
         do {
             let options = DecodingOptions(
@@ -195,8 +213,24 @@ actor WhisperKitService {
                 continuation?.yield(.partial(text))
                 print("[Koe] WhisperKit partial: \(text)")
             }
+        } catch is CancellationError {
+            // Expected when a final transcription supersedes a partial — not an error.
+            print("[Koe] WhisperKit transcription cancelled (superseded)")
         } catch {
             print("[Koe] WhisperKit transcription error: \(error.localizedDescription)")
+        }
+    }
+
+    /// Convert BCP 47 language tags to Whisper's simple language codes.
+    private static func whisperLanguageCode(for language: String) -> String {
+        switch language {
+        case "zh-Hans", "zh-Hant", "zh-CN", "zh-TW":
+            return "zh"
+        case "pt-BR":
+            return "pt"
+        default:
+            // Strip region subtag if present (e.g. "en-US" -> "en").
+            return String(language.prefix(while: { $0 != "-" }))
         }
     }
 
