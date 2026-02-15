@@ -20,6 +20,7 @@ final class SubtitlePipeline {
 
     private let audioCaptureService = AudioCaptureService()
     private let appleSpeechService = AppleSpeechService()
+    private let whisperKitService = WhisperKitService()
     private let translationCoordinator: TranslationCoordinator
 
     private var pipelineTask: Task<Void, Never>?
@@ -40,17 +41,26 @@ final class SubtitlePipeline {
     // MARK: - Pipeline Control
 
     func start(
+        sttEngine: STTEngine,
         sourceLanguage: String,
         targetLanguage: String,
         allowServerRecognition: Bool = false,
         translationDebounce: Double = 0.5
     ) async {
         do {
-            // Check speech recognition authorization
-            let status = await AppleSpeechService.requestAuthorization()
-            guard status == .authorized else {
-                state = .error("Speech recognition not authorized")
-                return
+            // Engine-specific authorization checks
+            switch sttEngine {
+            case .appleSpeech:
+                let status = await AppleSpeechService.requestAuthorization()
+                guard status == .authorized else {
+                    state = .error("Speech recognition not authorized")
+                    return
+                }
+            case .whisperKit:
+                guard await whisperKitService.isModelLoaded else {
+                    state = .error("WhisperKit model not loaded")
+                    return
+                }
             }
 
             // Check translation language availability
@@ -83,13 +93,42 @@ final class SubtitlePipeline {
 
             let audioCapture = audioCaptureService
             let coordinator = translationCoordinator
-            let speechService = appleSpeechService
-            let speechLanguage = Self.speechRecognitionLocale(for: sourceLanguage)
-            print("[Koe] Pipeline start: source=\(sourceLanguage) speechLocale=\(speechLanguage) target=\(targetLanguage)")
-            let eventStream = await speechService.start(
-                language: speechLanguage,
-                allowServerRecognition: allowServerRecognition
-            )
+
+            // Start the selected STT engine and obtain the event stream.
+            let eventStream: AsyncStream<SpeechEvent>
+            switch sttEngine {
+            case .appleSpeech:
+                let speechService = appleSpeechService
+                let speechLanguage = Self.speechRecognitionLocale(for: sourceLanguage)
+                print("[Koe] Pipeline start (Apple Speech): source=\(sourceLanguage) speechLocale=\(speechLanguage) target=\(targetLanguage)")
+                eventStream = await speechService.start(
+                    language: speechLanguage,
+                    allowServerRecognition: allowServerRecognition
+                )
+
+                // Feed audio to Apple Speech recognizer.
+                feederTask = Task.detached {
+                    for await audioChunk in audioCapture.audioStream {
+                        guard !Task.isCancelled else { break }
+                        await speechService.appendAudio(audioChunk)
+                    }
+                    await speechService.stop()
+                }
+
+            case .whisperKit:
+                let whisperService = whisperKitService
+                print("[Koe] Pipeline start (WhisperKit): source=\(sourceLanguage) target=\(targetLanguage)")
+                eventStream = await whisperService.start(language: sourceLanguage)
+
+                // Feed audio to WhisperKit recognizer.
+                feederTask = Task.detached {
+                    for await audioChunk in audioCapture.audioStream {
+                        guard !Task.isCancelled else { break }
+                        await whisperService.appendAudio(audioChunk)
+                    }
+                    await whisperService.stop()
+                }
+            }
 
             speechWatchdogTask?.cancel()
             speechWatchdogTask = Task.detached { [weak self] in
@@ -102,15 +141,6 @@ final class SubtitlePipeline {
                 if shouldWarn {
                     print("[Koe] No subtitle output after 8s. Check source language selection and whether system audio is playing.")
                 }
-            }
-
-            // Feed audio to the recognizer.
-            feederTask = Task.detached {
-                for await audioChunk in audioCapture.audioStream {
-                    guard !Task.isCancelled else { break }
-                    await speechService.appendAudio(audioChunk)
-                }
-                await speechService.stop()
             }
 
             // Process speech events with segment-based display.
@@ -339,6 +369,7 @@ final class SubtitlePipeline {
         speechWatchdogTask = nil
 
         await appleSpeechService.stop()
+        await whisperKitService.stop()
         try? await audioCaptureService.stopCapture()
 
         state = .idle
@@ -346,6 +377,12 @@ final class SubtitlePipeline {
         previousSubtitle = nil
         activeRevision = 0
         finalRevision = 0
+    }
+
+    // MARK: - WhisperKit Model Management
+
+    func loadWhisperModel(progressCallback: (@Sendable (Double) -> Void)? = nil) async throws {
+        try await whisperKitService.loadModel(progressCallback: progressCallback)
     }
 
     // MARK: - Internal

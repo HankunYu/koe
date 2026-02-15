@@ -156,7 +156,9 @@ actor WhisperKitService {
                 wordTimestamps: false,
                 chunkingStrategy: .vad
             )
-            let results: [TranscriptionResult] = try await whisperKit.transcribe(
+            // Local binding avoids sending actor-isolated property across isolation boundary.
+            nonisolated(unsafe) let kit = whisperKit
+            let results: [TranscriptionResult] = try await kit.transcribe(
                 audioArray: audio,
                 decodeOptions: options
             )

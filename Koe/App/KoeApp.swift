@@ -28,6 +28,7 @@ struct KoeApp: App {
             switch pipeline.state {
             case .idle, .error:
                 await pipeline.start(
+                    sttEngine: appState.sttEngine,
                     sourceLanguage: appState.sourceLanguage.rawValue,
                     targetLanguage: appState.targetLanguage.rawValue,
                     allowServerRecognition: appState.allowServerRecognition,
