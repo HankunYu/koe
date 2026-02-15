@@ -36,7 +36,7 @@ actor WhisperKitService {
 
     /// Download model and initialize WhisperKit.
     nonisolated func loadModel(
-        variant: String = "openai_whisper-large-v3_turbo",
+        variant: String = "openai_whisper-large-v3_turbo_954MB",
         progressCallback: (@Sendable (Double) -> Void)? = nil
     ) async throws {
         let config = WhisperKitConfig(
