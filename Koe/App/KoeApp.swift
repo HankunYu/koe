@@ -18,7 +18,7 @@ struct KoeApp: App {
         .menuBarExtraStyle(.menu)
 
         Settings {
-            SettingsView(appState: appState)
+            SettingsView(appState: appState, pipeline: pipeline)
                 .onAppear { NSApp.activate() }
         }
     }
@@ -140,6 +140,7 @@ private struct MenuBarContent: View {
 
 struct SettingsView: View {
     @Bindable var appState: AppState
+    var pipeline: SubtitlePipeline
 
     var body: some View {
         Form {
@@ -168,7 +169,10 @@ struct SettingsView: View {
                 }
 
                 if appState.sttEngine == .whisperKit {
-                    WhisperModelStatusView(state: appState.whisperModelState)
+                    WhisperModelStatusView(
+                        state: appState.whisperModelState,
+                        onDownload: { downloadModel() }
+                    )
                 }
 
                 if appState.sttEngine == .appleSpeech {
@@ -193,22 +197,44 @@ struct SettingsView: View {
         .onChange(of: appState.allowServerRecognition) { appState.save() }
         .onChange(of: appState.translationDebounce) { appState.save() }
     }
+
+    private func downloadModel() {
+        Task {
+            appState.whisperModelState = .downloading(progress: 0)
+            do {
+                try await pipeline.loadWhisperModel { progress in
+                    Task { @MainActor in
+                        appState.whisperModelState = .downloading(progress: progress)
+                    }
+                }
+                appState.whisperModelState = .ready
+            } catch {
+                appState.whisperModelState = .error(error.localizedDescription)
+            }
+        }
+    }
 }
 
 // MARK: - WhisperKit Model Status
 
 private struct WhisperModelStatusView: View {
     let state: WhisperModelState
+    var onDownload: () -> Void
 
     var body: some View {
         switch state {
         case .notDownloaded:
-            Label("Model will download on first use", systemImage: "arrow.down.circle")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            HStack {
+                Label("Model not downloaded", systemImage: "arrow.down.circle")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Download") { onDownload() }
+                    .controlSize(.small)
+            }
         case .downloading(let progress):
             HStack {
-                Text("Downloading model...")
+                Text("Downloading...")
                     .font(.caption)
                 ProgressView(value: progress)
             }
@@ -217,9 +243,14 @@ private struct WhisperModelStatusView: View {
                 .font(.caption)
                 .foregroundStyle(.green)
         case .error(let message):
-            Label(message, systemImage: "exclamationmark.triangle")
-                .font(.caption)
-                .foregroundStyle(.red)
+            HStack {
+                Label(message, systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                Spacer()
+                Button("Retry") { onDownload() }
+                    .controlSize(.small)
+            }
         }
     }
 }
