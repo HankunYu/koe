@@ -1,0 +1,43 @@
+name: Koe
+options:
+  bundleIdPrefix: com.hankun
+  deploymentTarget:
+    macOS: "15.0"
+  xcodeVersion: "16.0"
+  minimumXcodeGenVersion: "2.38"
+
+packages:
+  SwiftWhisper:
+    url: https://github.com/exPHAT/SwiftWhisper.git
+    branch: master
+
+targets:
+  Koe:
+    type: application
+    platform: macOS
+    sources:
+      - path: Koe
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hankun.koe
+        PRODUCT_NAME: Koe
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "6.0"
+        MACOSX_DEPLOYMENT_TARGET: "15.0"
+        INFOPLIST_FILE: Koe/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Koe/Resources/Koe.entitlements
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+    dependencies:
+      - package: SwiftWhisper
+
+  KoeTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: KoeTests
+    dependencies:
+      - target: Koe
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
