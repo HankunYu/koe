@@ -1,7 +1,7 @@
-# Xcode
-*.xcodeproj/
-*.xcworkspace/
+# Xcode user data
 xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
 DerivedData/
 build/
 *.pbxuser

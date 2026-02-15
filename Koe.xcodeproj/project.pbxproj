@@ -1,0 +1,588 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 63;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00E40773BF66EAD8CC224068 /* KoeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD92A713B464285D958A63E4 /* KoeTests.swift */; };
+		03F930367A84ABCB6001A53F /* CMSampleBuffer+PCM.swift in Sources */ = {isa = PBXBuildFile; fileRef = 823FDDAC7E742B8E9DA87ADB /* CMSampleBuffer+PCM.swift */; };
+		0D91155542B5E1478903EF21 /* TranslationServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5C908F4679791ED14A037FC /* TranslationServiceTests.swift */; };
+		18C5D628B8A040D6676DAC51 /* KoeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10F6877AD5ED79333588CEC7 /* KoeApp.swift */; };
+		1DC871D2076F436637DDC68C /* AudioCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A44DD8F783F899F4F289DE7B /* AudioCaptureService.swift */; };
+		21A093E9A8B618F0A243ACBF /* SubtitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D072753353ED0DF04B066D90 /* SubtitleView.swift */; };
+		541E0A9E3BFDED0232ACCDAC /* AppleSpeechService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 238D80EFE9E3FDF9A7636E96 /* AppleSpeechService.swift */; };
+		7A3E91B2C4D8F5A601E2B9D3 /* WhisperKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B2F40A8D7E1C93B85F0AD72 /* WhisperKitService.swift */; };
+		8716BACAF5933FA2E02D73E1 /* Subtitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5808C9DC2028B3D6E9D6DA64 /* Subtitle.swift */; };
+		A8B32DC54F0F585D917295FE /* TranslationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89410810D9F42FC5AC411B1B /* TranslationService.swift */; };
+		C252CE8C2DE6C2F22D450C34 /* SubtitleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D756133875487182CF3F3684 /* SubtitleTests.swift */; };
+		D12B8A4E98A142B38532C32C /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A12D732410A157C74F1BB77 /* AppState.swift */; };
+		D2E9E081A2CF7913AD4E6B8F /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 19C92E1FCB0ED6A1B0A497F8 /* WhisperKit */; };
+		E4A1B7C3D82F49E6A1C30D5B /* WhisperModelInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D2E4F19A3C68051F7E2A94 /* WhisperModelInfo.swift */; };
+		EECB8D271C7523C0E035D0C9 /* SubtitlePipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 330B0F9771C3A4BAD227FAF3 /* SubtitlePipelineTests.swift */; };
+		F330744F20838115FBA3D745 /* CMSampleBufferPCMTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5786BB976EB90BEE4376189C /* CMSampleBufferPCMTests.swift */; };
+		F5A74D84DB19316830DDCF49 /* SubtitlePanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CEB9B09BFA7425046F1A297 /* SubtitlePanel.swift */; };
+		FB9E8CDEF4301D4C12C54BC4 /* SubtitlePipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB1990DF213920AA688030B /* SubtitlePipeline.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D5CD8FFB7EE96E84296D7061 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 147F84EDE1426B6A609CE119 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3BAF886740CB96D509EC9EC3;
+			remoteInfo = Koe;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		10F6877AD5ED79333588CEC7 /* KoeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KoeApp.swift; sourceTree = "<group>"; };
+		1CB1990DF213920AA688030B /* SubtitlePipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitlePipeline.swift; sourceTree = "<group>"; };
+		238D80EFE9E3FDF9A7636E96 /* AppleSpeechService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleSpeechService.swift; sourceTree = "<group>"; };
+		330B0F9771C3A4BAD227FAF3 /* SubtitlePipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitlePipelineTests.swift; sourceTree = "<group>"; };
+		45BA1BE19FE5258010F59F81 /* Koe.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Koe.entitlements; sourceTree = "<group>"; };
+		4B4DAB2B36C306843ED46D8B /* Koe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Koe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5786BB976EB90BEE4376189C /* CMSampleBufferPCMTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CMSampleBufferPCMTests.swift; sourceTree = "<group>"; };
+		5808C9DC2028B3D6E9D6DA64 /* Subtitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Subtitle.swift; sourceTree = "<group>"; };
+		6B2F40A8D7E1C93B85F0AD72 /* WhisperKitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperKitService.swift; sourceTree = "<group>"; };
+		795BEE5033369078E8D908FF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		823FDDAC7E742B8E9DA87ADB /* CMSampleBuffer+PCM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CMSampleBuffer+PCM.swift"; sourceTree = "<group>"; };
+		89410810D9F42FC5AC411B1B /* TranslationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationService.swift; sourceTree = "<group>"; };
+		8A12D732410A157C74F1BB77 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		9CEB9B09BFA7425046F1A297 /* SubtitlePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitlePanel.swift; sourceTree = "<group>"; };
+		A44DD8F783F899F4F289DE7B /* AudioCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureService.swift; sourceTree = "<group>"; };
+		AD92A713B464285D958A63E4 /* KoeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KoeTests.swift; sourceTree = "<group>"; };
+		C5C908F4679791ED14A037FC /* TranslationServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationServiceTests.swift; sourceTree = "<group>"; };
+		D072753353ED0DF04B066D90 /* SubtitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleView.swift; sourceTree = "<group>"; };
+		D4B536E7F2D256C53B9734C0 /* KoeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KoeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D756133875487182CF3F3684 /* SubtitleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubtitleTests.swift; sourceTree = "<group>"; };
+		B7D2E4F19A3C68051F7E2A94 /* WhisperModelInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhisperModelInfo.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		231157E541B8A4DC529B00B4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D2E9E081A2CF7913AD4E6B8F /* WhisperKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		103D240AC330980E634AEBCD /* Pipeline */ = {
+			isa = PBXGroup;
+			children = (
+				330B0F9771C3A4BAD227FAF3 /* SubtitlePipelineTests.swift */,
+			);
+			path = Pipeline;
+			sourceTree = "<group>";
+		};
+		236291E5B4C80B1647141821 /* Koe */ = {
+			isa = PBXGroup;
+			children = (
+				A7C434200D054BC25E817FCD /* App */,
+				4D5532B3FBAFC95BE5FDBDC5 /* Extensions */,
+				EE6DC2EC7E3CD71F75C031AB /* Models */,
+				B184E10277CC884797C885D4 /* Pipeline */,
+				5EC7A5F81067A8BD3675D504 /* Resources */,
+				DC1664564624FB1A968D79B4 /* Services */,
+				62B48E5EFC42620C8A30BF1B /* UI */,
+			);
+			path = Koe;
+			sourceTree = "<group>";
+		};
+		4D5532B3FBAFC95BE5FDBDC5 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				823FDDAC7E742B8E9DA87ADB /* CMSampleBuffer+PCM.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		53A9F341548F3D3778670D3C /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				C5C908F4679791ED14A037FC /* TranslationServiceTests.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		5EC7A5F81067A8BD3675D504 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				795BEE5033369078E8D908FF /* Info.plist */,
+				45BA1BE19FE5258010F59F81 /* Koe.entitlements */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		62B48E5EFC42620C8A30BF1B /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				9CEB9B09BFA7425046F1A297 /* SubtitlePanel.swift */,
+				D072753353ED0DF04B066D90 /* SubtitleView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		726A884E5328F6932568DD43 /* KoeTests */ = {
+			isa = PBXGroup;
+			children = (
+				AD92A713B464285D958A63E4 /* KoeTests.swift */,
+				D034DF092911F8776E299AD3 /* Extensions */,
+				A36E4DACD890D161DD374C95 /* Models */,
+				103D240AC330980E634AEBCD /* Pipeline */,
+				53A9F341548F3D3778670D3C /* Services */,
+			);
+			path = KoeTests;
+			sourceTree = "<group>";
+		};
+		A36E4DACD890D161DD374C95 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				D756133875487182CF3F3684 /* SubtitleTests.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A7C434200D054BC25E817FCD /* App */ = {
+			isa = PBXGroup;
+			children = (
+				10F6877AD5ED79333588CEC7 /* KoeApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		B184E10277CC884797C885D4 /* Pipeline */ = {
+			isa = PBXGroup;
+			children = (
+				1CB1990DF213920AA688030B /* SubtitlePipeline.swift */,
+			);
+			path = Pipeline;
+			sourceTree = "<group>";
+		};
+		BCB5D93540A2093763BEE9A1 = {
+			isa = PBXGroup;
+			children = (
+				236291E5B4C80B1647141821 /* Koe */,
+				726A884E5328F6932568DD43 /* KoeTests */,
+				DCAED6271EA27370B344D452 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D034DF092911F8776E299AD3 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				5786BB976EB90BEE4376189C /* CMSampleBufferPCMTests.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		DC1664564624FB1A968D79B4 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				238D80EFE9E3FDF9A7636E96 /* AppleSpeechService.swift */,
+				A44DD8F783F899F4F289DE7B /* AudioCaptureService.swift */,
+				89410810D9F42FC5AC411B1B /* TranslationService.swift */,
+				6B2F40A8D7E1C93B85F0AD72 /* WhisperKitService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		DCAED6271EA27370B344D452 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				4B4DAB2B36C306843ED46D8B /* Koe.app */,
+				D4B536E7F2D256C53B9734C0 /* KoeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		EE6DC2EC7E3CD71F75C031AB /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				8A12D732410A157C74F1BB77 /* AppState.swift */,
+				5808C9DC2028B3D6E9D6DA64 /* Subtitle.swift */,
+				B7D2E4F19A3C68051F7E2A94 /* WhisperModelInfo.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1902BA795BF5FBC0AC693212 /* KoeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E7ABDC59FB355A7A3D27F873 /* Build configuration list for PBXNativeTarget "KoeTests" */;
+			buildPhases = (
+				81D4D1E2A2BDE8B3E5E961C1 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				07F42B03FE30B5FACFB0B2F6 /* PBXTargetDependency */,
+			);
+			name = KoeTests;
+			packageProductDependencies = (
+			);
+			productName = KoeTests;
+			productReference = D4B536E7F2D256C53B9734C0 /* KoeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		3BAF886740CB96D509EC9EC3 /* Koe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 97267E18672A4925968517C6 /* Build configuration list for PBXNativeTarget "Koe" */;
+			buildPhases = (
+				9C1A51471912C1D7BC97C43A /* Sources */,
+				231157E541B8A4DC529B00B4 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Koe;
+			packageProductDependencies = (
+				19C92E1FCB0ED6A1B0A497F8 /* WhisperKit */,
+			);
+			productName = Koe;
+			productReference = 4B4DAB2B36C306843ED46D8B /* Koe.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		147F84EDE1426B6A609CE119 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 1B06E32D5428516BCDA73115 /* Build configuration list for PBXProject "Koe" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BCB5D93540A2093763BEE9A1;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				3F190D1DED94331933F94493 /* XCRemoteSwiftPackageReference "WhisperKit" */,
+			);
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				3BAF886740CB96D509EC9EC3 /* Koe */,
+				1902BA795BF5FBC0AC693212 /* KoeTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		81D4D1E2A2BDE8B3E5E961C1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F330744F20838115FBA3D745 /* CMSampleBufferPCMTests.swift in Sources */,
+				00E40773BF66EAD8CC224068 /* KoeTests.swift in Sources */,
+				EECB8D271C7523C0E035D0C9 /* SubtitlePipelineTests.swift in Sources */,
+				C252CE8C2DE6C2F22D450C34 /* SubtitleTests.swift in Sources */,
+				0D91155542B5E1478903EF21 /* TranslationServiceTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9C1A51471912C1D7BC97C43A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D12B8A4E98A142B38532C32C /* AppState.swift in Sources */,
+				541E0A9E3BFDED0232ACCDAC /* AppleSpeechService.swift in Sources */,
+				1DC871D2076F436637DDC68C /* AudioCaptureService.swift in Sources */,
+				03F930367A84ABCB6001A53F /* CMSampleBuffer+PCM.swift in Sources */,
+				18C5D628B8A040D6676DAC51 /* KoeApp.swift in Sources */,
+				8716BACAF5933FA2E02D73E1 /* Subtitle.swift in Sources */,
+				F5A74D84DB19316830DDCF49 /* SubtitlePanel.swift in Sources */,
+				FB9E8CDEF4301D4C12C54BC4 /* SubtitlePipeline.swift in Sources */,
+				21A093E9A8B618F0A243ACBF /* SubtitleView.swift in Sources */,
+				A8B32DC54F0F585D917295FE /* TranslationService.swift in Sources */,
+				E4A1B7C3D82F49E6A1C30D5B /* WhisperModelInfo.swift in Sources */,
+				7A3E91B2C4D8F5A601E2B9D3 /* WhisperKitService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		07F42B03FE30B5FACFB0B2F6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3BAF886740CB96D509EC9EC3 /* Koe */;
+			targetProxy = D5CD8FFB7EE96E84296D7061 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0EEF27B91BCA2171E749550A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hankun.KoeTests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Koe.app/Contents/MacOS/Koe";
+			};
+			name = Release;
+		};
+		44B563D6CE433CCE0A83C46A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Koe/Resources/Koe.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 47GJJ2S5J8;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = Koe/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hankun.koe;
+				PRODUCT_NAME = Koe;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		4947F0F57AE4FA496F0B65F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.hankun.KoeTests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Koe.app/Contents/MacOS/Koe";
+			};
+			name = Debug;
+		};
+		5E307589B8997484E77C3AB7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BC79F00D28ECA5958E4BD819 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F38425A5D12BBFB155CE9CCA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Koe/Resources/Koe.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 47GJJ2S5J8;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = Koe/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.hankun.koe;
+				PRODUCT_NAME = Koe;
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1B06E32D5428516BCDA73115 /* Build configuration list for PBXProject "Koe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E307589B8997484E77C3AB7 /* Debug */,
+				BC79F00D28ECA5958E4BD819 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		97267E18672A4925968517C6 /* Build configuration list for PBXNativeTarget "Koe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F38425A5D12BBFB155CE9CCA /* Debug */,
+				44B563D6CE433CCE0A83C46A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E7ABDC59FB355A7A3D27F873 /* Build configuration list for PBXNativeTarget "KoeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4947F0F57AE4FA496F0B65F1 /* Debug */,
+				0EEF27B91BCA2171E749550A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		3F190D1DED94331933F94493 /* XCRemoteSwiftPackageReference "WhisperKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/argmaxinc/WhisperKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.15.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		19C92E1FCB0ED6A1B0A497F8 /* WhisperKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3F190D1DED94331933F94493 /* XCRemoteSwiftPackageReference "WhisperKit" */;
+			productName = WhisperKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 147F84EDE1426B6A609CE119 /* Project object */;
+}
