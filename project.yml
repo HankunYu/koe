@@ -6,6 +6,11 @@ options:
   xcodeVersion: "16.0"
   minimumXcodeGenVersion: "2.38"
 
+packages:
+  WhisperKit:
+    url: https://github.com/argmaxinc/WhisperKit.git
+    from: "0.15.0"
+
 targets:
   Koe:
     type: application
@@ -24,7 +29,8 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Koe/Resources/Koe.entitlements
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
         ENABLE_APP_SANDBOX: "NO"
-    dependencies: []
+    dependencies:
+      - package: WhisperKit
 
   KoeTests:
     type: bundle.unit-test
