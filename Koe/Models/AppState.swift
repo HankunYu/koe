@@ -1,11 +1,77 @@
 import Foundation
 
+enum SupportedLanguage: String, CaseIterable, Identifiable {
+    case ja = "ja"
+    case en = "en"
+    case zhHans = "zh-Hans"
+    case zhHant = "zh-Hant"
+    case ko = "ko"
+    case fr = "fr"
+    case de = "de"
+    case es = "es"
+    case it = "it"
+    case pt = "pt-BR"
+    case ru = "ru"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .ja: "日本語"
+        case .en: "English"
+        case .zhHans: "简体中文"
+        case .zhHant: "繁體中文"
+        case .ko: "한국어"
+        case .fr: "Français"
+        case .de: "Deutsch"
+        case .es: "Español"
+        case .it: "Italiano"
+        case .pt: "Português"
+        case .ru: "Русский"
+        }
+    }
+}
+
 @Observable
 final class AppState {
     var isCapturing = false
     var currentSegment: SubtitleSegment?
-    var sourceLanguage: String = "ja"
-    var targetLanguage: String = "zh-Hans"
-    var modelPath: String?
+    var sourceLanguage: SupportedLanguage = .ja
+    var targetLanguage: SupportedLanguage = .zhHans
+    var allowServerRecognition: Bool = false
+    var translationDebounce: Double = 0.5
     var error: String?
+
+    private enum Keys {
+        static let source = "sourceLanguage"
+        static let target = "targetLanguage"
+        static let serverRecognition = "allowServerRecognition"
+        static let debounce = "translationDebounce"
+    }
+
+    init() {
+        let defaults = UserDefaults.standard
+        if let raw = defaults.string(forKey: Keys.source),
+           let lang = SupportedLanguage(rawValue: raw) {
+            sourceLanguage = lang
+        }
+        if let raw = defaults.string(forKey: Keys.target),
+           let lang = SupportedLanguage(rawValue: raw) {
+            targetLanguage = lang
+        }
+        if defaults.object(forKey: Keys.serverRecognition) != nil {
+            allowServerRecognition = defaults.bool(forKey: Keys.serverRecognition)
+        }
+        if defaults.object(forKey: Keys.debounce) != nil {
+            translationDebounce = defaults.double(forKey: Keys.debounce)
+        }
+    }
+
+    func save() {
+        let defaults = UserDefaults.standard
+        defaults.set(sourceLanguage.rawValue, forKey: Keys.source)
+        defaults.set(targetLanguage.rawValue, forKey: Keys.target)
+        defaults.set(allowServerRecognition, forKey: Keys.serverRecognition)
+        defaults.set(translationDebounce, forKey: Keys.debounce)
+    }
 }

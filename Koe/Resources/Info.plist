@@ -23,5 +23,7 @@
     <true/>
     <key>NSScreenCaptureUsageDescription</key>
     <string>Koe captures system audio for real-time transcription and translation.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Koe uses speech recognition for real-time transcription of audio.</string>
 </dict>
 </plist>

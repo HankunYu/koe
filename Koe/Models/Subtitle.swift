@@ -2,8 +2,8 @@ import Foundation
 
 struct SubtitleSegment: Identifiable, Sendable {
     let id = UUID()
-    let originalText: String
-    let translatedText: String?
+    var originalText: String
+    var translatedText: String?
     let timestamp: TimeInterval
 
     var displayText: String {

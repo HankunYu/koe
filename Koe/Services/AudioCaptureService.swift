@@ -1,6 +1,8 @@
 import ScreenCaptureKit
 import AVFoundation
 import CoreMedia
+import Foundation
+import AppKit
 
 final class AudioCaptureService: NSObject, @unchecked Sendable {
     private var stream: SCStream?
@@ -15,6 +17,9 @@ final class AudioCaptureService: NSObject, @unchecked Sendable {
     )!
 
     private var continuation: AsyncStream<[Float]>.Continuation?
+#if DEBUG
+    private var debugDidLogInputFormat = false
+#endif
 
     /// AsyncStream of 16kHz mono Float32 audio chunks
     var audioStream: AsyncStream<[Float]> {
@@ -29,7 +34,15 @@ final class AudioCaptureService: NSObject, @unchecked Sendable {
             onScreenWindowsOnly: true
         )
 
-        guard let display = content.displays.first else {
+        let preferredDisplayID = NSScreen.main?
+            .deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID
+
+        let selectedDisplay = content.displays.first {
+            guard let preferredDisplayID else { return false }
+            return $0.displayID == preferredDisplayID
+        } ?? content.displays.first
+
+        guard let display = selectedDisplay else {
             throw AudioCaptureError.noDisplay
         }
 
@@ -50,6 +63,9 @@ final class AudioCaptureService: NSObject, @unchecked Sendable {
         config.minimumFrameInterval = CMTime(value: 1, timescale: 1)
         config.showsCursor = false
 
+        #if DEBUG
+        debugDidLogInputFormat = false
+        #endif
         stream = SCStream(filter: filter, configuration: config, delegate: self)
         try stream?.addStreamOutput(self, type: .screen, sampleHandlerQueue: .global())
         try stream?.addStreamOutput(self, type: .audio, sampleHandlerQueue: audioQueue)
@@ -107,6 +123,15 @@ extension AudioCaptureService: SCStreamOutput {
         guard let pcmBuffer = sampleBuffer.toPCMBuffer(),
               let converted = convert(buffer: pcmBuffer),
               let floats = converted.toFloatArray() else { return }
+
+#if DEBUG
+        if !debugDidLogInputFormat {
+            debugDidLogInputFormat = true
+            print(
+                "[Koe] Audio input format: sampleRate=\(pcmBuffer.format.sampleRate) channels=\(pcmBuffer.format.channelCount) commonFormat=\(pcmBuffer.format.commonFormat.rawValue) interleaved=\(pcmBuffer.format.isInterleaved)"
+            )
+        }
+#endif
 
         continuation?.yield(floats)
     }

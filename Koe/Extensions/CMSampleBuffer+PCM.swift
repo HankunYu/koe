@@ -4,15 +4,11 @@ import CoreMedia
 extension CMSampleBuffer {
     /// Convert audio CMSampleBuffer to AVAudioPCMBuffer
     func toPCMBuffer() -> AVAudioPCMBuffer? {
-        guard let formatDescription = formatDescription,
-              let asbd = formatDescription.audioStreamBasicDescription else {
+        guard let formatDescription = formatDescription else {
             return nil
         }
 
-        guard let format = AVAudioFormat(
-            standardFormatWithSampleRate: asbd.mSampleRate,
-            channels: asbd.mChannelsPerFrame
-        ) else { return nil }
+        let format = AVAudioFormat(cmAudioFormatDescription: formatDescription)
 
         let frameCount = AVAudioFrameCount(UInt32(numSamples))
         guard let pcmBuffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount) else {
