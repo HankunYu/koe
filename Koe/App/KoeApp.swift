@@ -8,7 +8,7 @@ struct KoeApp: App {
     @State private var appState = AppState()
 
     var body: some Scene {
-        MenuBarExtra("Koe", systemImage: "captions.bubble") {
+        MenuBarExtra("Koe", systemImage: pipeline.state == .running ? "captions.bubble.fill" : "captions.bubble") {
             MenuBarContent(
                 pipeline: pipeline,
                 appState: appState,
@@ -45,8 +45,7 @@ struct KoeApp: App {
                     sttEngine: appState.sttEngine,
                     sourceLanguage: appState.sourceLanguage.rawValue,
                     targetLanguage: appState.targetLanguage.rawValue,
-                    allowServerRecognition: appState.allowServerRecognition,
-                    translationDebounce: appState.translationDebounce
+                    allowServerRecognition: appState.allowServerRecognition
                 )
                 if pipeline.state == .running {
                     showSubtitlePanel()
@@ -112,7 +111,7 @@ private struct MenuBarContent: View {
             Button("Start Capture") { onToggle() }
         case .running:
             Button("Stop Capture") { onToggle() }
-            if let subtitle = pipeline.activeSubtitle ?? pipeline.previousSubtitle {
+            if let subtitle = pipeline.activeSubtitle {
                 Divider()
                 Text(subtitle.displayText)
                     .font(.caption)
@@ -190,14 +189,6 @@ struct SettingsView: View {
                 if appState.sttEngine == .appleSpeech {
                     Toggle("Allow Server Recognition", isOn: $appState.allowServerRecognition)
                 }
-
-                HStack {
-                    Text("Translation Delay")
-                    Slider(value: $appState.translationDebounce, in: 0.1...2.0, step: 0.1)
-                    Text("\(appState.translationDebounce, specifier: "%.1f")s")
-                        .monospacedDigit()
-                        .frame(width: 35)
-                }
             }
         }
         .formStyle(.grouped)
@@ -208,7 +199,6 @@ struct SettingsView: View {
         .onChange(of: appState.targetLanguage) { appState.save() }
         .onChange(of: appState.sttEngine) { appState.save() }
         .onChange(of: appState.allowServerRecognition) { appState.save() }
-        .onChange(of: appState.translationDebounce) { appState.save() }
         .onChange(of: appState.whisperModelVariant) {
             appState.save()
             appState.whisperModelState = .notDownloaded

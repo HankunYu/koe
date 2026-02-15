@@ -61,7 +61,6 @@ final class AppState {
     var sourceLanguage: SupportedLanguage = .ja
     var targetLanguage: SupportedLanguage = .zhHans
     var allowServerRecognition: Bool = false
-    var translationDebounce: Double = 0.5
     var sttEngine: STTEngine = .appleSpeech
     var whisperModelVariant: String = ""
     var whisperModelState: WhisperModelState = .notDownloaded
@@ -71,7 +70,6 @@ final class AppState {
         static let source = "sourceLanguage"
         static let target = "targetLanguage"
         static let serverRecognition = "allowServerRecognition"
-        static let debounce = "translationDebounce"
         static let sttEngine = "sttEngine"
         static let whisperModel = "whisperModelVariant"
     }
@@ -88,9 +86,6 @@ final class AppState {
         }
         if defaults.object(forKey: Keys.serverRecognition) != nil {
             allowServerRecognition = defaults.bool(forKey: Keys.serverRecognition)
-        }
-        if defaults.object(forKey: Keys.debounce) != nil {
-            translationDebounce = defaults.double(forKey: Keys.debounce)
         }
         if let raw = defaults.string(forKey: Keys.sttEngine),
            let engine = STTEngine(rawValue: raw) {
@@ -113,7 +108,6 @@ final class AppState {
         defaults.set(sourceLanguage.rawValue, forKey: Keys.source)
         defaults.set(targetLanguage.rawValue, forKey: Keys.target)
         defaults.set(allowServerRecognition, forKey: Keys.serverRecognition)
-        defaults.set(translationDebounce, forKey: Keys.debounce)
         defaults.set(sttEngine.rawValue, forKey: Keys.sttEngine)
         defaults.set(whisperModelVariant, forKey: Keys.whisperModel)
     }

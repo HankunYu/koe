@@ -15,7 +15,6 @@ final class SubtitlePipeline {
 
     private(set) var state: State = .idle
     private(set) var activeSubtitle: SubtitleSegment?
-    private(set) var previousSubtitle: SubtitleSegment?
 
 
     private let audioCaptureService = AudioCaptureService()
@@ -25,12 +24,10 @@ final class SubtitlePipeline {
 
     private var pipelineTask: Task<Void, Never>?
     private var feederTask: Task<Void, Never>?
-    private var previousClearTask: Task<Void, Never>?
     private var speechWatchdogTask: Task<Void, Never>?
 
-    // Monotonic counters for async ordering.
+    // Monotonic counter for async ordering.
     private var activeRevision: UInt64 = 0
-    private var finalRevision: UInt64 = 0
 
     // MARK: - Init
 
@@ -44,8 +41,7 @@ final class SubtitlePipeline {
         sttEngine: STTEngine,
         sourceLanguage: String,
         targetLanguage: String,
-        allowServerRecognition: Bool = false,
-        translationDebounce: Double = 0.5
+        allowServerRecognition: Bool = false
     ) async {
         do {
             // Engine-specific authorization checks
@@ -84,9 +80,7 @@ final class SubtitlePipeline {
             }
 
             activeRevision = 0
-            finalRevision = 0
             activeSubtitle = nil
-            previousSubtitle = nil
 
             try await audioCaptureService.startCapture()
             state = .running
@@ -136,67 +130,97 @@ final class SubtitlePipeline {
                 guard !Task.isCancelled else { return }
                 guard let self else { return }
                 let shouldWarn = await MainActor.run {
-                    self.state == .running && self.activeSubtitle == nil && self.previousSubtitle == nil
+                    self.state == .running && self.activeSubtitle == nil
                 }
                 if shouldWarn {
                     print("[Koe] No subtitle output after 8s. Check source language selection and whether system audio is playing.")
                 }
             }
 
-            // Process speech events with segment-based display.
+            // Process speech events — translate first, then display together.
             pipelineTask = Task.detached {
-                var partialTranslateTask: Task<Void, Never>?
-                var finalTranslateTask: Task<Void, Never>?
+                var debounceTask: Task<Void, Never>?
                 let maxDisplay = 80
-                let segmentBreakThreshold = 50
-                // Character offset from which current segment starts within the full STT text.
+                // Segment tracking for cumulative partial text (Apple Speech).
                 var segmentOffset = 0
+                var segmentStartTime: ContinuousClock.Instant?
 
                 for await event in eventStream {
                     guard !Task.isCancelled else { break }
 
                     switch event {
                     case .partial(let fullText):
+                        debounceTask?.cancel()
+
                         let segmentText = fullText.count > segmentOffset
                             ? String(fullText.suffix(fullText.count - segmentOffset))
-                            : fullText
+                            : ""
 
-                        // Force break: archive current segment and advance offset.
-                        if segmentText.count > segmentBreakThreshold {
-                            let archiveText = String(segmentText.prefix(segmentBreakThreshold))
-                            segmentOffset = fullText.count - (segmentText.count - segmentBreakThreshold)
+                        guard !segmentText.trimmingCharacters(in: .whitespaces).isEmpty else {
+                            continue
+                        }
 
-                            partialTranslateTask?.cancel()
-                            let capturedArchive = archiveText
-                            await MainActor.run {
-                                self.activeRevision &+= 1
-                                self.finalRevision &+= 1
-                                // Move current active to previous with whatever translation we have.
-                                self.previousSubtitle = SubtitleSegment(
-                                    originalText: capturedArchive,
-                                    translatedText: self.activeSubtitle?.translatedText,
-                                    timestamp: Date.timeIntervalSinceReferenceDate
-                                )
-                                self.activeSubtitle = nil
-                                self.schedulePreviousClear()
+                        if segmentStartTime == nil {
+                            segmentStartTime = .now
+                        }
+
+                        if ContinuousClock.now - segmentStartTime! >= .seconds(2) {
+                            // 2s forced segment — await translation directly (blocks loop briefly).
+                            segmentOffset = fullText.count
+                            segmentStartTime = nil
+
+                            let displayText = segmentText.count > maxDisplay
+                                ? "…" + String(segmentText.suffix(maxDisplay))
+                                : segmentText
+
+                            print("[Koe] STT forced segment: \(segmentText)")
+
+                            if let translated = try? await coordinator.translate(
+                                segmentText,
+                                from: sourceLanguage,
+                                to: targetLanguage
+                            ) {
+                                let translatedDisplay = translated.count > maxDisplay
+                                    ? "…" + String(translated.suffix(maxDisplay))
+                                    : translated
+                                await MainActor.run {
+                                    self.activeRevision &+= 1
+                                    self.activeSubtitle = SubtitleSegment(
+                                        originalText: displayText,
+                                        translatedText: translatedDisplay,
+                                        timestamp: Date.timeIntervalSinceReferenceDate
+                                    )
+                                }
                             }
-                            print("[Koe] Forced segment break at offset \(segmentOffset)")
+                        } else {
+                            // Debounce: wait for speech pause, then translate and show.
+                            let capturedSegment = segmentText
+                            let capturedOffset = fullText.count
+                            debounceTask = Task { @Sendable in
+                                try? await Task.sleep(for: .seconds(0.5))
+                                guard !Task.isCancelled else { return }
 
-                            // Translate the archived segment in background.
-                            let archivedFinalRev = await MainActor.run { self.finalRevision }
-                            finalTranslateTask?.cancel()
-                            finalTranslateTask = Task {
+                                let displayText = capturedSegment.count > maxDisplay
+                                    ? "…" + String(capturedSegment.suffix(maxDisplay))
+                                    : capturedSegment
+
+                                print("[Koe] STT debounce segment: \(capturedSegment)")
+
                                 do {
                                     let translated = try await coordinator.translate(
-                                        capturedArchive,
+                                        capturedSegment,
                                         from: sourceLanguage,
                                         to: targetLanguage
                                     )
+                                    let translatedDisplay = translated.count > maxDisplay
+                                        ? "…" + String(translated.suffix(maxDisplay))
+                                        : translated
+
+                                    guard !Task.isCancelled else { return }
                                     await MainActor.run {
-                                        guard self.finalRevision == archivedFinalRev else { return }
-                                        self.previousSubtitle = SubtitleSegment(
-                                            originalText: capturedArchive,
-                                            translatedText: translated,
+                                        self.activeSubtitle = SubtitleSegment(
+                                            originalText: displayText,
+                                            translatedText: translatedDisplay,
                                             timestamp: Date.timeIntervalSinceReferenceDate
                                         )
                                     }
@@ -206,147 +230,59 @@ final class SubtitlePipeline {
                             }
                         }
 
-                        // Display remaining text after offset.
-                        let currentText = fullText.count > segmentOffset
-                            ? String(fullText.suffix(fullText.count - segmentOffset))
-                            : fullText
-                        let displayText = currentText.count > maxDisplay
-                            ? "…" + String(currentText.suffix(maxDisplay))
-                            : currentText
-
-                        guard !displayText.trimmingCharacters(in: .whitespaces).isEmpty else {
-                            continue
-                        }
-
-                        let revision = await MainActor.run { () -> UInt64 in
-                            self.activeRevision &+= 1
-                            let currentRevision = self.activeRevision
-                            self.activeSubtitle = SubtitleSegment(
-                                originalText: displayText,
-                                translatedText: self.activeSubtitle?.translatedText,
-                                timestamp: Date.timeIntervalSinceReferenceDate
-                            )
-                            print("[Koe] STT partial: \(currentText)")
-                            return currentRevision
-                        }
-
-                        let capturedText = currentText
-                        let capturedDisplay = displayText
-                        partialTranslateTask?.cancel()
-                        partialTranslateTask = Task { @Sendable in
-                            try? await Task.sleep(for: .seconds(translationDebounce))
-                            guard !Task.isCancelled else { return }
-
-                            do {
-                                let translated = try await coordinator.translate(
-                                    capturedText,
-                                    from: sourceLanguage,
-                                    to: targetLanguage
-                                )
-                                let translatedDisplay = translated.count > maxDisplay
-                                    ? "…" + String(translated.suffix(maxDisplay))
-                                    : translated
-
-                                await MainActor.run {
-                                    guard self.activeRevision == revision,
-                                          self.activeSubtitle != nil else { return }
-
-                                    self.activeSubtitle = SubtitleSegment(
-                                        originalText: capturedDisplay,
-                                        translatedText: translatedDisplay,
-                                        timestamp: Date.timeIntervalSinceReferenceDate
-                                    )
-                                }
-                            } catch {
-                                print("[Koe] Translation error: \(error.localizedDescription)")
-                            }
-                        }
-
                     case .final(let text):
-                        partialTranslateTask?.cancel()
+                        debounceTask?.cancel()
 
-                        // Use text after segment offset for display.
                         let segmentText = text.count > segmentOffset
                             ? String(text.suffix(text.count - segmentOffset))
                             : text
+                        segmentOffset = 0
+                        segmentStartTime = nil
+
                         let displayText = segmentText.count > maxDisplay
                             ? "…" + String(segmentText.suffix(maxDisplay))
                             : segmentText
 
-                        // Reset offset for the next recognition task.
-                        segmentOffset = 0
-
                         guard !displayText.trimmingCharacters(in: .whitespaces).isEmpty else {
-                            await MainActor.run {
-                                self.activeRevision &+= 1
-                                self.activeSubtitle = nil
-                            }
                             continue
                         }
 
-                        let fallbackTranslation = await MainActor.run { () -> String? in
-                            self.activeSubtitle?.translatedText
-                        }
+                        // Await translation directly — recognizer restarts after final.
+                        print("[Koe] STT final: \(segmentText)")
 
-                        let revisions = await MainActor.run { () -> (final: UInt64, active: UInt64) in
-                            self.activeRevision &+= 1
-                            self.finalRevision &+= 1
-                            let currentFinalRevision = self.finalRevision
-                            let currentActiveRevision = self.activeRevision
-                            self.activeSubtitle = SubtitleSegment(
-                                originalText: displayText,
-                                translatedText: fallbackTranslation,
-                                timestamp: Date.timeIntervalSinceReferenceDate
+                        do {
+                            let translated = try await coordinator.translate(
+                                segmentText,
+                                from: sourceLanguage,
+                                to: targetLanguage
                             )
-                            print("[Koe] STT final: \(segmentText)")
-                            return (currentFinalRevision, currentActiveRevision)
-                        }
+                            let translatedDisplay = translated.count > maxDisplay
+                                ? "…" + String(translated.suffix(maxDisplay))
+                                : translated
 
-                        finalTranslateTask?.cancel()
-                        finalTranslateTask = Task {
-                            do {
-                                let translated = try await coordinator.translate(
-                                    segmentText,
-                                    from: sourceLanguage,
-                                    to: targetLanguage
+                            await MainActor.run {
+                                self.activeRevision &+= 1
+                                self.activeSubtitle = SubtitleSegment(
+                                    originalText: displayText,
+                                    translatedText: translatedDisplay,
+                                    timestamp: Date.timeIntervalSinceReferenceDate
                                 )
-                                let translatedDisplay = translated.count > maxDisplay
-                                    ? "…" + String(translated.suffix(maxDisplay))
-                                    : translated
-
-                                await MainActor.run {
-                                    guard self.finalRevision == revisions.final else { return }
-                                    self.previousSubtitle = SubtitleSegment(
-                                        originalText: displayText,
-                                        translatedText: translatedDisplay,
-                                        timestamp: Date.timeIntervalSinceReferenceDate
-                                    )
-                                    if self.activeRevision == revisions.active {
-                                        self.activeSubtitle = nil
-                                    }
-                                    self.schedulePreviousClear()
-                                }
-                            } catch {
-                                print("[Koe] Final translation error: \(error.localizedDescription)")
-                                await MainActor.run {
-                                    guard self.finalRevision == revisions.final else { return }
-                                    self.previousSubtitle = SubtitleSegment(
-                                        originalText: displayText,
-                                        translatedText: fallbackTranslation,
-                                        timestamp: Date.timeIntervalSinceReferenceDate
-                                    )
-                                    if self.activeRevision == revisions.active {
-                                        self.activeSubtitle = nil
-                                    }
-                                    self.schedulePreviousClear()
-                                }
+                            }
+                        } catch {
+                            print("[Koe] Translation error: \(error.localizedDescription)")
+                            await MainActor.run {
+                                self.activeRevision &+= 1
+                                self.activeSubtitle = SubtitleSegment(
+                                    originalText: displayText,
+                                    translatedText: nil,
+                                    timestamp: Date.timeIntervalSinceReferenceDate
+                                )
                             }
                         }
                     }
                 }
 
-                partialTranslateTask?.cancel()
-                finalTranslateTask?.cancel()
+                debounceTask?.cancel()
                 print("[Koe] Speech stream ended")
             }
         } catch {
@@ -362,9 +298,6 @@ final class SubtitlePipeline {
         feederTask?.cancel()
         feederTask = nil
 
-        previousClearTask?.cancel()
-        previousClearTask = nil
-
         speechWatchdogTask?.cancel()
         speechWatchdogTask = nil
 
@@ -374,9 +307,7 @@ final class SubtitlePipeline {
 
         state = .idle
         activeSubtitle = nil
-        previousSubtitle = nil
         activeRevision = 0
-        finalRevision = 0
     }
 
     // MARK: - WhisperKit Model Management
@@ -406,13 +337,4 @@ final class SubtitlePipeline {
         }
     }
 
-    /// Clear previousSubtitle after a minimum display duration.
-    private func schedulePreviousClear() {
-        previousClearTask?.cancel()
-        previousClearTask = Task { @MainActor in
-            try? await Task.sleep(for: .seconds(3))
-            guard !Task.isCancelled else { return }
-            self.previousSubtitle = nil
-        }
-    }
 }

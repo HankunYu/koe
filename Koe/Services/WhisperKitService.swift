@@ -2,8 +2,7 @@ import Foundation
 import WhisperKit
 
 /// Speech recognition using WhisperKit with energy-based VAD.
-/// Accumulates audio, detects speech/silence boundaries,
-/// and transcribes speech segments via WhisperKit.
+/// Accumulates audio in 2s segments, transcribes each as a final result.
 actor WhisperKitService {
     private var whisperKit: WhisperKit?
     private var continuation: AsyncStream<SpeechEvent>.Continuation?
@@ -13,24 +12,19 @@ actor WhisperKitService {
     private var speechBuffer: [Float] = []
     private var isSpeaking = false
     private var silenceSampleCount = 0
-    private var speechSampleCount = 0
     private var transcribeTask: Task<Void, Never>?
-    private var isTranscribing = false
 
     // Constants
     private let sampleRate = 16000
     private let energyThreshold: Float = 0.01
     private let silenceThresholdSamples: Int // 0.5s of silence triggers final
-    private let partialThresholdSamples: Int // 2s of speech triggers partial
-
-    // Track last transcription to avoid duplicate emissions.
-    private var lastTranscription = ""
+    private let maxSegmentSamples: Int       // 2s segment break
 
     private var language: String = "ja"
 
     init() {
         silenceThresholdSamples = sampleRate / 2 // 0.5s = 8000 samples
-        partialThresholdSamples = sampleRate * 2  // 2s = 32000 samples
+        maxSegmentSamples = sampleRate * 2        // 2s = 32000 samples
     }
 
     // MARK: - Model Management
@@ -94,9 +88,7 @@ actor WhisperKitService {
         isRunning = true
         isSpeaking = false
         silenceSampleCount = 0
-        speechSampleCount = 0
         speechBuffer = []
-        lastTranscription = ""
 
         return AsyncStream { continuation in
             self.continuation = continuation
@@ -116,27 +108,25 @@ actor WhisperKitService {
             // Speech detected
             silenceSampleCount = 0
             speechBuffer.append(contentsOf: samples)
-            speechSampleCount += samples.count
 
             if !isSpeaking {
                 isSpeaking = true
                 print("[Koe] WhisperKit: speech started")
             }
 
-            // Emit partial every 2s of continuous speech, but only if not already transcribing.
-            if speechSampleCount >= partialThresholdSamples {
-                speechSampleCount = 0 // Reset counter, keep buffer for final
+            // Emit as final when buffer reaches max segment duration.
+            if speechBuffer.count >= maxSegmentSamples {
+                let bufferCopy = speechBuffer
+                speechBuffer = []
 
-                if !isTranscribing {
-                    let bufferCopy = speechBuffer
-                    transcribeTask = Task {
-                        await transcribeAndEmit(audio: bufferCopy, isFinal: false)
-                    }
+                transcribeTask?.cancel()
+                transcribeTask = Task {
+                    await transcribe(audio: bufferCopy)
                 }
             }
         } else if isSpeaking {
             // Silence while previously speaking
-            speechBuffer.append(contentsOf: samples) // Include trailing silence
+            speechBuffer.append(contentsOf: samples)
             silenceSampleCount += samples.count
 
             if silenceSampleCount >= silenceThresholdSamples {
@@ -144,18 +134,14 @@ actor WhisperKitService {
                 let bufferCopy = speechBuffer
                 isSpeaking = false
                 silenceSampleCount = 0
-                speechSampleCount = 0
                 speechBuffer = []
-                lastTranscription = ""
 
                 transcribeTask?.cancel()
                 transcribeTask = Task {
-                    await transcribeAndEmit(audio: bufferCopy, isFinal: true)
+                    await transcribe(audio: bufferCopy)
                 }
-                print("[Koe] WhisperKit: speech ended, transcribing \(bufferCopy.count) samples")
             }
         }
-        // If silence and not speaking, discard audio
     }
 
     func stop() {
@@ -163,22 +149,16 @@ actor WhisperKitService {
         isSpeaking = false
         transcribeTask?.cancel()
         transcribeTask = nil
-        isTranscribing = false
         speechBuffer = []
         silenceSampleCount = 0
-        speechSampleCount = 0
-        lastTranscription = ""
         continuation?.finish()
         continuation = nil
     }
 
     // MARK: - Internal
 
-    private func transcribeAndEmit(audio: [Float], isFinal: Bool) async {
+    private func transcribe(audio: [Float]) async {
         guard isRunning, let whisperKit else { return }
-
-        isTranscribing = true
-        defer { isTranscribing = false }
 
         do {
             let options = DecodingOptions(
@@ -188,7 +168,6 @@ actor WhisperKitService {
                 wordTimestamps: false,
                 chunkingStrategy: .vad
             )
-            // Local binding avoids sending actor-isolated property across isolation boundary.
             nonisolated(unsafe) let kit = whisperKit
             let results: [TranscriptionResult] = try await kit.transcribe(
                 audioArray: audio,
@@ -202,20 +181,10 @@ actor WhisperKitService {
 
             guard !text.isEmpty else { return }
 
-            // Avoid emitting identical partial results.
-            if !isFinal && text == lastTranscription { return }
-            lastTranscription = text
-
-            if isFinal {
-                continuation?.yield(.final(text))
-                print("[Koe] WhisperKit final: \(text)")
-            } else {
-                continuation?.yield(.partial(text))
-                print("[Koe] WhisperKit partial: \(text)")
-            }
+            continuation?.yield(.final(text))
+            print("[Koe] WhisperKit: \(text)")
         } catch is CancellationError {
-            // Expected when a final transcription supersedes a partial — not an error.
-            print("[Koe] WhisperKit transcription cancelled (superseded)")
+            // Expected when a new segment supersedes the current one.
         } catch {
             print("[Koe] WhisperKit transcription error: \(error.localizedDescription)")
         }
@@ -229,7 +198,6 @@ actor WhisperKitService {
         case "pt-BR":
             return "pt"
         default:
-            // Strip region subtag if present (e.g. "en-US" -> "en").
             return String(language.prefix(while: { $0 != "-" }))
         }
     }
