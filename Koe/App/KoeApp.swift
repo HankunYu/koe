@@ -62,12 +62,13 @@ struct KoeApp: App {
     private func downloadWhisperModel() async {
         appState.whisperModelState = .downloading(progress: 0)
         do {
-            try await pipeline.loadWhisperModel { progress in
-                Task { @MainActor in
-                    appState.whisperModelState = .downloading(progress: progress)
+            try await pipeline.loadWhisperModel(
+                stateCallback: { state in
+                    Task { @MainActor in
+                        appState.whisperModelState = state
+                    }
                 }
-            }
-            appState.whisperModelState = .ready
+            )
         } catch {
             appState.whisperModelState = .error(error.localizedDescription)
         }
@@ -202,12 +203,13 @@ struct SettingsView: View {
         Task {
             appState.whisperModelState = .downloading(progress: 0)
             do {
-                try await pipeline.loadWhisperModel { progress in
-                    Task { @MainActor in
-                        appState.whisperModelState = .downloading(progress: progress)
+                try await pipeline.loadWhisperModel(
+                    stateCallback: { state in
+                        Task { @MainActor in
+                            appState.whisperModelState = state
+                        }
                     }
-                }
-                appState.whisperModelState = .ready
+                )
             } catch {
                 appState.whisperModelState = .error(error.localizedDescription)
             }
@@ -237,6 +239,13 @@ private struct WhisperModelStatusView: View {
                 Text("Downloading...")
                     .font(.caption)
                 ProgressView(value: progress)
+            }
+        case .preparing:
+            HStack {
+                Text("Preparing model...")
+                    .font(.caption)
+                ProgressView()
+                    .controlSize(.small)
             }
         case .ready:
             Label("Model ready", systemImage: "checkmark.circle.fill")

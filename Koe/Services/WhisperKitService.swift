@@ -37,17 +37,21 @@ actor WhisperKitService {
     /// Download model and initialize WhisperKit.
     nonisolated func loadModel(
         variant: String = "openai_whisper-large-v3_turbo_954MB",
-        progressCallback: (@Sendable (Double) -> Void)? = nil
+        progressCallback: (@Sendable (Double) -> Void)? = nil,
+        stateCallback: (@Sendable (WhisperModelState) -> Void)? = nil
     ) async throws {
         // Step 1: Download model with progress reporting.
+        stateCallback?(.downloading(progress: 0))
         let modelFolder = try await WhisperKit.download(
             variant: variant,
             progressCallback: { progress in
                 progressCallback?(progress.fractionCompleted)
+                stateCallback?(.downloading(progress: progress.fractionCompleted))
             }
         )
 
         // Step 2: Initialize WhisperKit with the downloaded model.
+        stateCallback?(.preparing)
         let config = WhisperKitConfig(
             modelFolder: modelFolder.path,
             verbose: true,
@@ -57,6 +61,7 @@ actor WhisperKitService {
         )
         let kit = try await WhisperKit(config)
         await setWhisperKit(kit)
+        stateCallback?(.ready)
     }
 
     private func setWhisperKit(_ kit: WhisperKit) {

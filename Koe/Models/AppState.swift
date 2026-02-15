@@ -49,6 +49,7 @@ enum STTEngine: String, CaseIterable, Identifiable {
 enum WhisperModelState: Equatable {
     case notDownloaded
     case downloading(progress: Double)
+    case preparing // CoreML compilation & prewarming
     case ready
     case error(String)
 }

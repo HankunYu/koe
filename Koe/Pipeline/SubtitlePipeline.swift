@@ -381,8 +381,14 @@ final class SubtitlePipeline {
 
     // MARK: - WhisperKit Model Management
 
-    func loadWhisperModel(progressCallback: (@Sendable (Double) -> Void)? = nil) async throws {
-        try await whisperKitService.loadModel(progressCallback: progressCallback)
+    func loadWhisperModel(
+        progressCallback: (@Sendable (Double) -> Void)? = nil,
+        stateCallback: (@Sendable (WhisperModelState) -> Void)? = nil
+    ) async throws {
+        try await whisperKitService.loadModel(
+            progressCallback: progressCallback,
+            stateCallback: stateCallback
+        )
     }
 
     // MARK: - Internal
